@@ -186,6 +186,91 @@ def test_weiter_per_knopf(page: Page, mini_list):
     expect(page.locator("#answer")).to_be_focused()
 
 
+# ---------- iOS-Tastatur: Abfrage bleibt oben ----------
+
+
+def record_scrolls(page: Page) -> None:
+    """Merkt sich jeden Aufruf von window.scrollTo in window.__scrolls."""
+    page.evaluate(
+        """() => {
+            window.__scrolls = [];
+            const original = window.scrollTo.bind(window);
+            window.scrollTo = (...args) => { window.__scrolls.push(args); original(...args); };
+        }"""
+    )
+
+
+def change_visible_height(page: Page, change: int) -> None:
+    """Simuliert die iOS-Tastatur: Die sichtbare Höhe (visualViewport) ändert sich um `change` Pixel."""
+    page.evaluate(
+        """(change) => {
+            const height = window.visualViewport.height + change;
+            Object.defineProperty(window.visualViewport, "height", { value: height, configurable: true });
+            window.visualViewport.dispatchEvent(new Event("resize"));
+        }""",
+        change,
+    )
+
+
+def scrolls(page: Page) -> list:
+    """Alle scrollTo-Aufrufe, nachdem auch die verzögerte zweite Korrektur (300 ms) gelaufen ist."""
+    page.wait_for_timeout(400)
+    return page.evaluate("window.__scrolls")
+
+
+def test_abfrage_beginnt_oben_auch_von_weit_unten(page: Page):
+    page.goto("/")
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    record_scrolls(page)
+    page.locator(".list-button").last.click()
+    expect(page.locator("#quiz")).to_be_visible()
+    assert [0, 0] in scrolls(page)
+    assert page.evaluate("window.scrollY") == 0
+
+
+def test_tastatur_auf_und_zu_schiebt_die_abfrage_zurueck_nach_oben(page: Page, mini_list):
+    open_list(page, "Testliste")
+    record_scrolls(page)
+    change_visible_height(page, -300)  # Tastatur geht auf: sofort und kurz danach nach oben
+    assert scrolls(page) == [[0, 0]] * 2
+    change_visible_height(page, 300)  # Tastatur geht zu
+    assert scrolls(page) == [[0, 0]] * 4
+
+
+def test_tastatur_in_mehreren_schritten_gemeldet(page: Page, mini_list):
+    open_list(page, "Testliste")
+    record_scrolls(page)
+    change_visible_height(page, -100)
+    assert scrolls(page) == []
+    change_visible_height(page, -100)  # zusammen 200: jetzt ist die Tastatur offen
+    assert scrolls(page) == [[0, 0]] * 2
+    change_visible_height(page, -50)  # schon offen: nicht noch einmal
+    assert scrolls(page) == [[0, 0]] * 2
+
+
+def test_safari_leisten_beim_scrollen_zaehlen_nicht_als_tastatur(page: Page, mini_list):
+    open_list(page, "Testliste")
+    record_scrolls(page)
+    change_visible_height(page, -60)
+    change_visible_height(page, 60)
+    assert scrolls(page) == []
+
+
+def test_ohne_platz_ueber_der_tastatur_bleibt_es_bei_ios(page: Page, mini_list):
+    open_list(page, "Testliste")
+    record_scrolls(page)
+    # Nur noch 100 Pixel sichtbar: Das Eingabefeld passt nicht mehr darüber, also nicht eingreifen
+    change_visible_height(page, 100 - page.evaluate("window.visualViewport.height"))
+    assert scrolls(page) == []
+
+
+def test_tastatur_auf_der_startseite_scrollt_nicht(page: Page, mini_list):
+    page.goto("/")
+    record_scrolls(page)
+    change_visible_height(page, -300)  # z. B. beim Einlösen von Sternen
+    assert scrolls(page) == []
+
+
 @pytest.mark.parametrize(
     ("en", "typed", "correct"),
     [

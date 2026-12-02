@@ -80,6 +80,8 @@ import {
 const MIX_SUBJECT = "Englisch"; // die Super-Liste mischt alle Listen dieses Fachs
 const SPEECH_LANG = "en-GB"; // britisches Englisch, passend zum Schulbuch
 const SPEECH_RESTART_MS = 150; // Pause zwischen Abbrechen und neuer Ausgabe, siehe speak()
+const KEYBOARD_MIN_HEIGHT = 150; // so stark ändert sich die sichtbare Höhe, wenn die Tastatur aufgeht
+const KEYBOARD_SETTLE_MS = 300; // bis dahin hat iOS die Seite nach dem Öffnen der Tastatur verschoben
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -470,6 +472,7 @@ function saveMixPortion() {
 
 function beginQuiz() {
   showScreen("quiz");
+  window.scrollTo(0, 0); // die Startseite kann weit nach unten gescrollt gewesen sein
   showCard();
   // Synchron im Tipp-Handler fokussieren, nur dann öffnet iOS die Tastatur.
   input.focus();
@@ -654,6 +657,39 @@ input.addEventListener("beforeinput", (event) => {
 
 // Antippen des Knopfs soll dem Eingabefeld nicht den Fokus nehmen (Tastatur bleibt offen).
 submitButton.addEventListener("mousedown", (event) => event.preventDefault());
+
+// iOS schiebt beim Öffnen und Schließen der Tastatur die ganze Seite nach oben, auch wenn Frage
+// und Eingabefeld über der Tastatur Platz hätten (auf kleinen iPhones wie dem 12 mini).
+// Dann zurück an den Anfang: sofort und noch einmal kurz danach, falls iOS erst nach der
+// Meldung schiebt. Als Tastatur zählt, wenn die sichtbare Höhe mindestens KEYBOARD_MIN_HEIGHT
+// unter der vollen liegt; die Safari-Leisten beim Scrollen ändern sie nur wenig.
+const viewport = window.visualViewport;
+let fullHeight = viewport?.height ?? 0; // sichtbare Höhe ohne Tastatur
+let viewportWidth = viewport?.width ?? 0;
+let keyboardOpen = false;
+
+function keepQuizAtTop() {
+  if (screens.quiz.hidden) return;
+  // Nur wenn das Eingabefeld ganz oben über der Tastatur sichtbar bleibt
+  const formBottom = form.getBoundingClientRect().bottom + window.scrollY;
+  if (formBottom <= viewport.height) window.scrollTo(0, 0);
+}
+
+viewport?.addEventListener("resize", () => {
+  if (viewport.width !== viewportWidth) {
+    // Gedreht oder gezoomt: neu messen, das ist keine Tastatur
+    viewportWidth = viewport.width;
+    fullHeight = viewport.height;
+    keyboardOpen = false;
+    return;
+  }
+  fullHeight = Math.max(fullHeight, viewport.height);
+  const open = fullHeight - viewport.height >= KEYBOARD_MIN_HEIGHT;
+  if (open === keyboardOpen) return; // nur beim Auf- und Zugehen eingreifen
+  keyboardOpen = open;
+  keepQuizAtTop();
+  setTimeout(keepQuizAtTop, KEYBOARD_SETTLE_MS);
+});
 
 $("#back").addEventListener("click", backToStart);
 $("#done-back").addEventListener("click", backToStart);

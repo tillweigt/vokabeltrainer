@@ -19,6 +19,7 @@ Statische Lern-Website (HTML, CSS, Vanilla-JavaScript als ES-Module) für das iP
 - Bezeichner englisch. Datenfelder der Listen deutsch (`titel`, `fach`, `items`, `de`, `en`, `durchlauf`). UI-Texte und Kommentare deutsch.
 - App (alles außerhalb von `auswertung/`): keine Frameworks, kein Build-Step, keine npm-Pakete.
 - iOS-Tastatur: `focus()` nur synchron im Tipp-/Submit-Handler aufrufen. Das Eingabefeld während der Abfrage nie `disabled` machen oder blurren.
+- iOS schiebt beim Öffnen und Schließen der Tastatur die Seite hoch (auf kleinen iPhones wie dem 12 mini). `js/app.js` setzt die Abfrage dann über `visualViewport` zurück an den Anfang, sofern das Eingabefeld darüber Platz hat, und `beginQuiz()` beginnt immer oben. Frage und Eingabefeld deshalb oben und kompakt halten.
 - Auswertung (`auswertung/`): TypeScript, React, Vite, Plotly; Tests mit Vitest. Reine Logik in `src/analysis/` (mit Unit-Tests daneben), Oberfläche in `src/components/`. Die Logik der App kommt typisiert über `src/analysis/app-logic.ts` aus `js/logic.js`, nicht kopieren. Weitere npm-Pakete nur nach Rückfrage.
 
 ## Umgebung und Befehle
