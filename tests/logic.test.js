@@ -47,6 +47,7 @@ import {
   speechText,
   starsFor,
   startRetry,
+  restartQuestion,
   startRound,
   startTest,
   testButtonText,
@@ -382,6 +383,16 @@ describe("Test: alle Vokabeln einer Liste einmal", () => {
     assert.equal(testButtonText(3, started), "📝 Test fortsetzen (2 von 3)");
     const retry = startRetry(play(started, ["boy", "I'm …", "My name is …"]), seededRandom(1));
     assert.match(testButtonText(3, retry), /^📝 Fehler fortsetzen \(1 von [23]\)$/);
+  });
+
+  test("Rückfrage vor dem Neustart", () => {
+    const started = answerNext(startTest(cards, seededRandom(1)), ["boy"]);
+    assert.equal(restartQuestion(started), "Angefangenen Test (2 von 3) verwerfen und neu anfangen?");
+    const retry = startRetry(play(started, ["boy", "I'm …", "My name is …"]), seededRandom(1));
+    assert.match(
+      restartQuestion(retry),
+      /^„Fehler nochmal“ \(1 von [23]\) verwerfen und einen neuen Test mit allen anfangen\?$/,
+    );
   });
 
   test("letztes Ergebnis", () => {

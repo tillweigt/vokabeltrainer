@@ -104,6 +104,7 @@ button {
 /* Ansehen und Test: zwei kleine Knöpfe unter jeder Liste */
 .unit-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: -2px 0 18px;
 }
@@ -138,6 +139,32 @@ button {
   display: block;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* „↺ Test neu starten“: eigene Zeile unter den beiden Knöpfen, nur bei einem angefangenen Test */
+.test-restart {
+  flex-basis: 100%;
+}
+
+.restart-button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+
+.restart-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.restart-question {
+  flex-basis: 100%; /* Frage in eigener Zeile, Knöpfe nebeneinander darunter */
 }
 
 /* Super-Liste: ganz oben, etwas abgesetzt */
@@ -464,6 +491,8 @@ button {
 #redeem-submit,
 #redeem-yes,
 #redeem-no,
+.restart-yes,
+.restart-no,
 #backup-save,
 .restore-button,
 #restore-yes,
@@ -481,6 +510,8 @@ button {
 #redeem-submit,
 #redeem-yes,
 #redeem-no,
+.restart-yes,
+.restart-no,
 #backup-save,
 .restore-button,
 #restore-yes,
@@ -493,6 +524,7 @@ button {
 #test-back,
 #view-end,
 #redeem-no,
+.restart-no,
 .restore-button,
 #restore-no,
 #parent-close {

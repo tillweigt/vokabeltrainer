@@ -261,6 +261,14 @@ export function testButtonText(cardCount, test) {
   return `📝 ${what} fortsetzen (${test.answered + 1} von ${testTotal(test)})`;
 }
 
+/** Rückfrage vor „↺ Test neu starten“: Was angefangen ist, wird verworfen. */
+export function restartQuestion(test) {
+  const where = `(${test.answered + 1} von ${testTotal(test)})`;
+  return test.retry
+    ? `„Fehler nochmal“ ${where} verwerfen und einen neuen Test mit allen anfangen?`
+    : `Angefangenen Test ${where} verwerfen und neu anfangen?`;
+}
+
 /** "Letzter Test: 49 von 58 richtig am 22.11." */
 export function lastTestText({ date, correct, total }) {
   return `Letzter Test: ${correct} von ${total} richtig am ${formatShortDate(date)}`;

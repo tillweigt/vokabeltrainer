@@ -34,6 +34,7 @@ import {
   redeem,
   redemptionEntry,
   registerTap,
+  restartQuestion,
   restoreQueue,
   roundBonus,
   roundEntry,
@@ -253,6 +254,8 @@ function renderStart() {
     for (const list of lists.filter((l) => l.fach === subject)) {
       const actions = element("div", "unit-actions");
       actions.append(renderViewButton(list), renderTestButton(list));
+      const started = savedTest(list, cardsFor(list));
+      if (started) actions.append(renderTestRestart(list, started));
       container.append(renderListButton(list), actions);
     }
   }
@@ -326,6 +329,39 @@ function renderTestButton(list) {
   if (result) button.append(element("span", "test-last", lastTestText(result)));
   button.addEventListener("click", () => openTest(list));
   return button;
+}
+
+/**
+ * „↺ Test neu starten“ unter einem angefangenen Test (oder „Fehler nochmal“), mit Rückfrage.
+ * Das letzte Ergebnis bleibt stehen; die schon gegebenen Antworten zählen weiter für Verlauf und Sterne.
+ */
+function renderTestRestart(list, started) {
+  const box = element("div", "test-restart");
+  const button = element("button", "restart-button", "↺ Test neu starten");
+  button.type = "button";
+  button.dataset.list = list.id;
+  const confirm = element("div", "restart-confirm");
+  confirm.hidden = true;
+  const yes = element("button", "restart-yes", "Ja");
+  const no = element("button", "restart-no", "Abbrechen");
+  yes.type = "button";
+  no.type = "button";
+  confirm.append(element("span", "restart-question", restartQuestion(started)), yes, no);
+
+  button.addEventListener("click", () => {
+    button.hidden = true;
+    confirm.hidden = false;
+  });
+  no.addEventListener("click", () => {
+    confirm.hidden = true;
+    button.hidden = false;
+  });
+  yes.addEventListener("click", () => {
+    clearTest(list.id);
+    openTest(list); // fokussiert synchron im Tipp, damit iOS die Tastatur öffnet
+  });
+  box.append(button, confirm);
+  return box;
 }
 
 /** Zeile „○○○ 9   ●○○ 8   ●●○ 5   ●●● 2“: wie viele Karten auf welchem Stand sind */

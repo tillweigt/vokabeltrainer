@@ -27,6 +27,7 @@ Ergänzt die Abschnitte „Stand: …“ darunter. Bei Widersprüchen gilt diese
 - **Ende:** „49 von 58 richtig“, verdiente Sterne, **„Fehler nochmal“** (nur die falschen Vokabeln, wieder genau einmal; erscheint nur bei Fehlern) und „Zur Übersicht“. Keine Liste der Fehler.
 - „Fehler nochmal“ zählt für Verlauf und Sterne, ändert aber das gemerkte Ergebnis nicht.
 - **Unterbrechen:** Test und „Fehler nochmal“ werden pro Liste gespeichert und fortgesetzt („📝 Test fortsetzen (12 von 58)“). Vokabeln, die es nach einem Update nicht mehr gibt, werden übersprungen. Das Ergebnis steht sofort nach der letzten Antwort fest.
+- **Neu starten** (ergänzt am 3.12.2026): Bei einem angefangenen Test oder „Fehler nochmal“ steht unter den beiden Knöpfen der Liste „↺ Test neu starten“. Nach der Rückfrage („Angefangenen Test (12 von 58) verwerfen und neu anfangen?“ mit „Ja“ und „Abbrechen“) beginnt sofort ein neuer Test mit allen Vokabeln. Das letzte Ergebnis bleibt stehen; die schon gegebenen Antworten zählen weiter für Verlauf und Sterne.
 - Ein Test verwirft die angefangene Portion der Super-Liste nicht.
 - Speicher: `vokabeltrainer:v1:<liste>:test` und `…:testergebnis`, unabhängig von `durchlauf`, Teil der Sicherung.
 - **Auswertung:** Antworten aus dem Test zählen überall mit, nur nicht als Auswahl der Super-Liste („App überprüfen“).

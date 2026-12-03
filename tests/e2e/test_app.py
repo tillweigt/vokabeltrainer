@@ -723,6 +723,55 @@ def test_test_wird_nach_pause_fortgesetzt(page: Page, mini_list):
     expect(title).to_have_text("📝 Fehler fortsetzen (1 von 1)")
 
 
+def test_ohne_angefangenen_test_kein_neustart(page: Page, mini_list):
+    page.goto("/")
+    expect(page.locator(".test-title")).to_have_text("📝 Alle 4 testen")
+    expect(page.locator(".restart-button")).to_have_count(0)
+
+
+def test_test_neu_starten_mit_rueckfrage(page: Page, mini_list):
+    open_test(page, "test-mini")
+    answer_correctly_and_continue(page, mini_list)
+    page.click("#back")
+    expect(page.locator(".test-title")).to_have_text("📝 Test fortsetzen (2 von 4)")
+
+    # Abbrechen lässt den angefangenen Test stehen
+    page.click(".restart-button")
+    expect(page.locator(".restart-question")).to_have_text(
+        "Angefangenen Test (2 von 4) verwerfen und neu anfangen?"
+    )
+    page.click(".restart-no")
+    expect(page.locator(".restart-confirm")).to_be_hidden()
+    expect(page.locator(".restart-button")).to_be_visible()
+    expect(page.locator(".test-title")).to_have_text("📝 Test fortsetzen (2 von 4)")
+
+    # Ja beginnt sofort einen neuen Test mit allen Vokabeln
+    page.click(".restart-button")
+    page.click(".restart-yes")
+    expect(page.locator("#quiz-status")).to_have_text("Karte 1 von 4")
+    expect(page.locator("#answer")).to_be_focused()
+    page.click("#back")
+    expect(page.locator(".test-title")).to_have_text("📝 Test fortsetzen (1 von 4)")
+
+
+def test_neu_starten_waehrend_fehler_nochmal(page: Page, mini_list):
+    open_test(page, "test-mini")
+    play_test(page, mini_list, wrong=("boy",))
+    page.click("#test-again")
+    page.click("#back")
+    expect(page.locator(".test-title")).to_have_text("📝 Fehler fortsetzen (1 von 1)")
+
+    page.click(".restart-button")
+    expect(page.locator(".restart-question")).to_have_text(
+        "„Fehler nochmal“ (1 von 1) verwerfen und einen neuen Test mit allen anfangen?"
+    )
+    page.click(".restart-yes")
+    expect(page.locator("#quiz-status")).to_have_text("Karte 1 von 4")
+    # Das gemerkte Ergebnis des fertigen Tests bleibt stehen
+    page.click("#back")
+    expect(page.locator(".test-last")).to_contain_text("Letzter Test: 3 von 4 richtig")
+
+
 def test_test_ergebnis_steht_sofort_nach_der_letzten_antwort(page: Page, mini_list):
     open_test(page, "test-mini")
     for _ in range(3):
