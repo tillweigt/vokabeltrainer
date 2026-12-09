@@ -486,12 +486,15 @@ def test_frueher_komplett_geschaffte_liste_zaehlt_als_runde(page: Page, mini_lis
 
 
 def test_super_liste_ganz_oben(page: Page):
+    ids = json.loads((ROOT / "lists" / "index.json").read_text(encoding="utf-8"))
+    english = [json.loads((ROOT / "lists" / f"{list_id}.json").read_text(encoding="utf-8")) for list_id in ids]
+    english = [data for data in english if data["fach"] == "Englisch"]
     page.goto("/")
     first = page.locator("#lists > :first-child")
     expect(first).to_have_class("list-button mix-button")
     expect(first.locator(".list-title")).to_have_text("🔀 Alle Englisch-Vokabeln")
     expect(first.locator(".list-progress")).to_have_text(
-        "188 Vokabeln aus 4 Listen · immer 5 Karten"
+        f"{len(real_lists()['items'])} Vokabeln aus {len(english)} Listen · immer 5 Karten"
     )
 
 
@@ -801,14 +804,15 @@ def test_test_laesst_die_portion_der_super_liste_stehen(page: Page, mini_list):
 
 
 def test_test_mit_echten_listen(page: Page):
+    ids = json.loads((ROOT / "lists" / "index.json").read_text(encoding="utf-8"))
+    lists = [json.loads((ROOT / "lists" / f"{list_id}.json").read_text(encoding="utf-8")) for list_id in ids]
     page.goto("/")
-    expect(page.locator(".test-title")).to_have_text(
-        ["📝 Alle 24 testen", "📝 Alle 29 testen", "📝 Alle 58 testen", "📝 Alle 77 testen"]
-    )
-    data = json.loads((ROOT / "lists" / "en-unit-1-teil-3.json").read_text(encoding="utf-8"))
-    open_test(page, "en-unit-1-teil-3")
-    assert len(play_test(page, data)) == 77
-    expect(page.locator("#test-result")).to_have_text("77 von 77 richtig")
+    expect(page.locator(".test-title")).to_have_text([f"📝 Alle {len(data['items'])} testen" for data in lists])
+    newest = lists[-1]  # die zuletzt angelegte Liste einmal komplett durchspielen
+    total = len(newest["items"])
+    open_test(page, newest["id"])
+    assert len(play_test(page, newest)) == total
+    expect(page.locator("#test-result")).to_have_text(f"{total} von {total} richtig")
     expect(page.locator("#error-overlay")).to_be_hidden()
 
 
